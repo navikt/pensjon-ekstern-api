@@ -1,7 +1,7 @@
 openapi: 3.0.1
 info:
   title: AFP Beholdningsgrunnlag
-  description: Tjenester for beregning og simulering av AFP beholdningsgrunnlag.
+  description: Tjenester for beregning og simulering av AFP beholdningsgrunnlag, og for henting av hendelser og SPK-beholdning.
   version: 1.0.0
 servers:
   - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
@@ -133,6 +133,126 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
+  /opptjening/hendelser:
+    get:
+      servers:
+        - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
+          description: Dev
+      description: "Henter hendelser for organisasjonen som er angitt i consumer-claim i tokenet. Organisasjonen kan ikke angis som parameter.\n\nKrever Maskinporten-token med scope `nav:pensjonopptjening:ekstern.hendelse.read`. Når du henter token fra Maskinporten, oppgir du en av disse verdiene som `resource` (audience). Verdiene er ikke endepunkt-URL-er:\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening`\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening/afp/beholdningsgrunnlag`\n\nBruk `id` fra siste element i svaret som `etterId` for å hente neste side. Når det ikke finnes flere hendelser, er svaret en tom liste (`[]`)."
+      security:
+        - bearerAuth: [ ]
+      operationId: hentHendelser
+      parameters:
+        - in: query
+          name: etterId
+          description: Hent hendelser med id etter denne verdien.
+          required: true
+          schema:
+            type: integer
+            format: int64
+            minimum: 0
+        - in: query
+          name: antall
+          description: Antall hendelser som skal hentes. Gyldig verdi i dev er 1000–10000.
+          required: true
+          schema:
+            type: integer
+            minimum: 1000
+            maximum: 10000
+        - in: header
+          name: x-request-id
+          description: UUID for å spore kallet. Genereres hvis den mangler.
+          schema:
+            type: string
+            format: uuid
+          required: false
+      responses:
+        200:
+          description: Hendelser i stigende id-rekkefølge. Tom liste dersom ingen hendelser finnes.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Hendelse'
+        400:
+          description: Ugyldig etterId eller antall. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        401:
+          description: Autentisering feilet. Gatewayfeil kan ha et annet svarformat.
+        403:
+          description: Autorisering feilet, for eksempel på grunn av manglende scope. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        500:
+          description: Uventet feil oppstått.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+  /opptjening/spk/beholdning:
+    post:
+      servers:
+        - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
+          description: Dev
+      description: "Henter SPK-beholdning for personId. TP-forhold kontrolleres for organisasjonen i tokenet. Responsen inneholder ikke personidentitet.\n\nKrever Maskinporten-token med scope `nav:pensjonopptjening:ekstern.spk.beholdning.read`. Når du henter token fra Maskinporten, oppgir du en av disse verdiene som `resource` (audience). Verdiene er ikke endepunkt-URL-er:\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening`\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening/afp/beholdningsgrunnlag`"
+      security:
+        - bearerAuth: [ ]
+      operationId: hentSpkBeholdning
+      parameters:
+        - in: header
+          name: x-request-id
+          description: UUID for å spore kallet. Genereres hvis den mangler.
+          schema:
+            type: string
+            format: uuid
+          required: false
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpkBeholdningRequest'
+      responses:
+        200:
+          description: SPK-beholdning uten personidentitet.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpkUttrekk'
+        400:
+          description: Ugyldig request eller oppgitt fødselsnummer er ikke personens gjeldende fødselsnummer. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        401:
+          description: Autentisering feilet. Gatewayfeil kan ha et annet svarformat.
+        403:
+          description: Autorisering feilet, for eksempel på grunn av manglende scope eller TP-forhold. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        404:
+          description: Person ikke funnet. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
+        500:
+          description: Uventet feil oppstått. Feilformat kan variere mellom feilkilder.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiError'
 components:
   schemas:
     BeregnRequest:
@@ -201,6 +321,195 @@ components:
           description: Beskrivende melding for feilsituasjonen
           type: string
           example: "Litt informasjon"
+    ApiError:
+      oneOf:
+        - $ref: '#/components/schemas/MessageError'
+        - $ref: '#/components/schemas/FeilError'
+      description: Feilformatet varierer mellom feilkilder.
+    MessageError:
+      type: object
+      required:
+        - message
+      properties:
+        message:
+          type: string
+    FeilError:
+      type: object
+      required:
+        - feil
+      properties:
+        feil:
+          type: string
+    Hendelse:
+      type: object
+      required:
+        - id
+        - fnr
+        - hendelsesTid
+      properties:
+        id:
+          type: integer
+          format: int64
+        fnr:
+          type: string
+        hendelsesTid:
+          type: string
+          format: date-time
+    SpkBeholdningRequest:
+      type: object
+      required:
+        - personId
+      properties:
+        personId:
+          type: string
+          description: Fødselsnummer, 11 siffer.
+          pattern: '^\d{11}$'
+          example: "01234567890"
+    SpkUttrekk:
+      type: object
+      required:
+        - beholdning
+        - inntektOpptjening
+        - pensjonspoengInntekt
+        - dagpenger
+        - forstegangstjenesteOpptjening
+        - uforeOpptjening
+        - omsorgOpptjening
+      properties:
+        beholdning:
+          $ref: '#/components/schemas/SpkBeholdningsperiode'
+        inntektOpptjening:
+          $ref: '#/components/schemas/SpkInntektOpptjening'
+        pensjonspoengInntekt:
+          $ref: '#/components/schemas/SpkPensjonspoengInntekt'
+        dagpenger:
+          $ref: '#/components/schemas/SpkDagpenger'
+        forstegangstjenesteOpptjening:
+          $ref: '#/components/schemas/SpkForstegangstjenesteOpptjening'
+        uforeOpptjening:
+          $ref: '#/components/schemas/SpkUforeOpptjening'
+        omsorgOpptjening:
+          $ref: '#/components/schemas/SpkOmsorgOpptjening'
+    SpkBeholdningsperiode:
+      type: object
+      nullable: true
+      required:
+        - datoFom
+        - datoTom
+        - type
+        - belop
+        - behInnskudd
+      properties:
+        datoFom:
+          type: string
+          format: date
+          nullable: true
+        datoTom:
+          type: string
+          format: date
+          nullable: true
+        type:
+          type: string
+        belop:
+          type: number
+          format: double
+          nullable: true
+        behInnskudd:
+          type: number
+          format: double
+          nullable: true
+    SpkInntektOpptjening:
+      type: object
+      nullable: true
+      required:
+        - inntektAr
+        - belop
+      properties:
+        inntektAr:
+          type: integer
+          nullable: true
+        belop:
+          type: number
+          format: double
+          nullable: true
+    SpkPensjonspoengInntekt:
+      type: object
+      nullable: true
+      required:
+        - opptjnAr
+        - pgiAnvendt
+        - poeng
+      properties:
+        opptjnAr:
+          type: integer
+          nullable: true
+        pgiAnvendt:
+          type: integer
+          nullable: true
+        poeng:
+          type: number
+          format: double
+          nullable: true
+    SpkDagpenger:
+      type: object
+      nullable: true
+      required:
+        - dagpenger
+        - ferietillegg
+        - barnetillegg
+        - uavkortetDpGrlag
+      properties:
+        dagpenger:
+          type: integer
+          nullable: true
+        ferietillegg:
+          type: integer
+          nullable: true
+        barnetillegg:
+          type: integer
+          nullable: true
+        uavkortetDpGrlag:
+          type: integer
+          nullable: true
+    SpkForstegangstjenesteOpptjening:
+      type: object
+      nullable: true
+      required:
+        - belop
+      properties:
+        belop:
+          type: number
+          format: double
+          nullable: true
+    SpkUforeOpptjening:
+      type: object
+      nullable: true
+      required:
+        - belop
+        - uforetrygd
+      properties:
+        belop:
+          type: number
+          format: double
+          nullable: true
+        uforetrygd:
+          type: boolean
+          nullable: true
+    SpkOmsorgOpptjening:
+      type: object
+      nullable: true
+      required:
+        - belop
+        - omsOpptjInnskudd
+      properties:
+        belop:
+          type: number
+          format: double
+          nullable: true
+        omsOpptjInnskudd:
+          type: number
+          format: double
+          nullable: true
   securitySchemes:
     bearerAuth:
       type: http
