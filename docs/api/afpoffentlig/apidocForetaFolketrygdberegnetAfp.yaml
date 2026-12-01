@@ -46,6 +46,7 @@ paths:
         409:
           description: |
             Konflikt - vilkårsprøving eller validering feilet. Bruk `type`-feltet i responsen for å skille mellom utfallene:
+            - `foreta-folketrygdberegnet-afp:tidsbegrenset-offentlig-afp-avslaatt` - Tidsbegrenset offentlig AFP er avslått
             - `foreta-folketrygdberegnet-afp:avslag-afp-vilkårsprøving` - Vilkårsprøving av AFP offentlig er avslått
             - `foreta-folketrygdberegnet-afp:avslag-vilkårsprøving-kort-trygdetid` - Avslag vilkårsprøving for kort trygdetid
             - `foreta-folketrygdberegnet-afp:avslag-vilkårsprøving-tidlig-uttak` - Avslag vilkårsprøving for lavt tidlig uttak
