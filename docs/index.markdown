@@ -69,8 +69,14 @@ title: Pensjon Ekstern-API
 #### Norsk Pensjon
 * [Sjekk tjenestepensjonsforhold](api/norskpensjon/norskpensjon.html)
 
-#### Felles
+#### Opptjening
 
-* [AFP Beholdningsgrunnlag](api/afpgrunnlagbeholdning/afp-grunnlag-beholdning.html)
+* [Beholdningsgrunnlag](api/afpgrunnlagbeholdning/afp-grunnlag-beholdning.html)
+
+* [Hendelser](api/opptjening/hendelser.html)
+
+* [SPK Beholdninger](api/opptjening/spk-beholdninger.html)
+
+#### Felles
 
 * [Ytelsehistorikk](api/ytelsehistorikk/ytelsehistorikk.html)
