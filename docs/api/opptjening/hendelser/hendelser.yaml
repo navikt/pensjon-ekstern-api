@@ -1,18 +1,41 @@
 openapi: 3.0.1
 info:
   title: Hendelser
-  description: Tjeneste for henting av hendelser.
+  description: "
+  Tjenesten tilbyr henting av hendelser som er publisert av opptjeningsregisteret i NAV. Hendelsene 
+  eksponeres som 'tynne' hendelser (minimalt med innhold) og er ment å brukes som et varsel om at det har skjedd 
+  endringer i brukerens pensjonsopptjening og/eller pensjonsbeholdning. Konsumenter må bruke andre endepunkter for 
+  å slå opp ny informasjon om aktuell bruker for å finne ut om endringen er relevant for sitt formål. Dersom
+  det forekommer mange hendelser for den samme personen, er det tilstrekkelig å slå opp ny informasjon 1 gang. Her
+  kan man f.eks bruke `hendelseTid` til å avgjøre om hendelsen har oppstått siden sist man slo opp nye data.
+  Den tidligste hendelsen som er tilgjengelig er datert: 2024-03-18 11:38:42Z. Konsumenter
+  er begrenset til å kunne slå opp hendelser for sine egne medlemmer - denne begrensningen gjelder det `orgnr` som er 
+  forvalter og/eller eier av brukerens TP-ordning på det tidspunktet hendelsen ble prosessert. Det er ønskelig at
+  hver enkelt konsument benytter `etterId` for å selv holde styr på hvor langt i hendelseslisten man har lest, slik 
+  at man unngår å måtte lese hele hendelseslisten på nytt for hver gang.
+  "
   version: 1.0.0
 servers:
   - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
     description: Dev
+  - url: https://pensjonopptjening-gw.nav.no
+    description: Prod
 paths:
   /opptjening/hendelser:
     get:
       servers:
         - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
           description: Dev
-      description: "Henter hendelser for organisasjonen som er angitt i consumer-claim i tokenet. Organisasjonen kan ikke angis som parameter.\n\nKrever Maskinporten-token med scope `nav:pensjonopptjening:ekstern.hendelse.read`. Når du henter token fra Maskinporten, oppgir du en av disse verdiene som `resource` (audience). Verdiene er ikke endepunkt-URL-er:\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening`\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening/afp/beholdningsgrunnlag`\n\nBruk `id` fra siste element i svaret som `etterId` for å hente neste side. Når det ikke finnes flere hendelser, er svaret en tom liste (`[]`)."
+        - url: https://pensjonopptjening-gw.nav.no
+          description: Prod
+      description: "
+      Henter hendelser for autentisert konsument basert på orgnr hentet fra token.
+      \n\nKrever et audience-restricted Maskinporten-token med:
+      \n\n`scope`:`nav:pensjonopptjening:ekstern.hendelse.read`
+      \n\n`resource` (audience): `https://pensjonopptjening-gw.nav.no/opptjening`
+      \n\nBruk `id` fra siste element i svaret som `etterId` for å hente de neste `antall` hendelsene. 
+      Dersom listen inneholder færre elementer enn `antall` eller er tom, er enden av listen nådd.
+      "
       security:
         - bearerAuth: [ ]
       operationId: hentHendelser
@@ -27,7 +50,7 @@ paths:
             minimum: 0
         - in: query
           name: antall
-          description: Antall hendelser som skal hentes. Gyldig verdi i dev er 1000–10000.
+          description: Antall hendelser som skal hentes. Gyldig intervall er 1000–10000.
           required: true
           schema:
             type: integer
@@ -100,11 +123,14 @@ components:
         id:
           type: integer
           format: int64
+          description: "Unik id for hendelsen"
         fnr:
           type: string
+          description: "Fødselsnummer for relatert person"
         hendelsesTid:
           type: string
           format: date-time
+          description: "Tid hendelsen oppsto i kildesystemet"
   securitySchemes:
     bearerAuth:
       type: http

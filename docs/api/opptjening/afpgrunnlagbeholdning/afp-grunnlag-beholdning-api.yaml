@@ -1,22 +1,22 @@
 openapi: 3.0.1
 info:
   title: AFP Beholdningsgrunnlag
-  description: Tjenester for beregning og simulering av AFP beholdningsgrunnlag.
+  description: "Tjenester for beregning og simulering av AFP beholdningsgrunnlag."
   version: 1.0.0
-servers:
-  - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
-    description: Dev
-  - url: https://pensjonopptjening-gw.nav.no
-    description: Prod
 paths:
   /opptjening/afp/beholdningsgrunnlag/beregn:
     post:
+      servers:
+        - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
+          description: Dev
+        - url: https://pensjonopptjening-gw.nav.no
+          description: Prod
       description: "Beregner AFP beholdningsgrunnlag for angitt personId fra og med angitt uttaksDato. 
                     \n\nKrever audience-restricted maskinportentoken for:
-                      \n  ressurs: https://server-url/opptjening/afp/beholdningsgrunnlag
-                      \n  scope: nav:pensjonopptjening:ekstern.afp.beholdningsgrunnlag.beregn.read. 
+                    \n\n  `scope`: `nav:pensjonopptjening:ekstern.afp.beholdningsgrunnlag.beregn.read` 
+                    \n\n  `resource` (audience): `https://pensjonopptjening-gw.nav.no/opptjening/afp/beholdningsgrunnlag`
                     \n\nDersom man bruker delegert tilgang via Altinn:
-                      \n  scope: nav:pensjonopptjening/afpbeholdningsgrunnlag/beregn.read"
+                    \n\n  `scope`: `nav:pensjonopptjening/afpbeholdningsgrunnlag/beregn.read`"
       security:
         - bearerAuth: [ ]
       operationId: beregn
@@ -79,10 +79,10 @@ paths:
                     \n  2. Dersom man kun oppgir 'FremtidigInntekt' fra og med inneværende år eller senere, vil det kunne oppstå et hull i inntektene dersom opptjeningsregisteret ikke har mottatt inntekter fra Skatteetaten for (inneværende år - 1).                          
                     \n\nNB! Grunnlag med fraOgMedDato senere enn siste kjente grunnbeløpsendring vil ikke være lønnsvekstregulert - se https://www.nav.no/grunnbelopet.                                    
                     \n\n\nKrever audience-restricted maskinportentoken for:
-                    \n  ressurs: https://server-url/opptjening/afp/beholdningsgrunnlag
-                    \n  scope: nav:pensjonopptjening:ekstern.afp.beholdningsgrunnlag.simuler.read. 
+                    \n\n  `resource`: `https://pensjonopptjening-gw.nav.no/opptjening/afp/beholdningsgrunnlag`
+                    \n\n  `scope`: `nav:pensjonopptjening:ekstern.afp.beholdningsgrunnlag.simuler.read` 
                     \n\nDersom man bruker delegert tilgang via Altinn: 
-                    \n  scope: nav:pensjonopptjening/afpbeholdningsgrunnlag/simuler.read"
+                    \n\n  `scope`: `nav:pensjonopptjening/afpbeholdningsgrunnlag/simuler.read`"
       security:
         - bearerAuth: [ ]
       operationId: simuler
