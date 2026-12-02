@@ -1,18 +1,27 @@
 openapi: 3.0.1
 info:
   title: SPK Beholdninger
-  description: Tjeneste for henting av SPK-beholdning.
+  description: "Tjeneste for deling av informasjon om pensjonsopptjening og pensjonsbeholdning til prognose-formål hos SPK."
   version: 1.0.0
 servers:
-  - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
-    description: Dev
+    - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
+      description: Dev
+    - url: https://pensjonopptjening-gw.nav.no
+      description: Prod
 paths:
   /opptjening/spk/beholdning:
     post:
       servers:
         - url: https://pensjonopptjening-gw.ekstern.dev.nav.no
           description: Dev
-      description: "Henter SPK-beholdning for personId. TP-forhold kontrolleres for organisasjonen i tokenet. Responsen inneholder ikke personidentitet.\n\nKrever Maskinporten-token med scope `nav:pensjonopptjening:ekstern.spk.beholdning.read`. Når du henter token fra Maskinporten, oppgir du en av disse verdiene som `resource` (audience). Verdiene er ikke endepunkt-URL-er:\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening`\n- `https://pensjonopptjening-gw.ekstern.dev.nav.no/opptjening/afp/beholdningsgrunnlag`"
+        - url: https://pensjonopptjening-gw.nav.no
+          description: Prod
+      description: "
+      Henter SPK-beholdning for angitt `personId`(fødselsnummer). 
+      \n\nKrever et audience-restricted Maskinporten-token med:
+      \n\n`scope`:`nav:pensjonopptjening:ekstern.spk.beholdning.read`
+      \n\n`resource` (audience): `https://pensjonopptjening-gw.nav.no/opptjening`
+      "
       security:
         - bearerAuth: [ ]
       operationId: hentSpkBeholdning

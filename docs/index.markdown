@@ -71,11 +71,11 @@ title: Pensjon Ekstern-API
 
 #### Opptjening
 
-* [Beholdningsgrunnlag](api/afpgrunnlagbeholdning/afp-grunnlag-beholdning.html)
+* [AFP Beholdningsgrunnlag](api/opptjening/afpgrunnlagbeholdning/afp-grunnlag-beholdning.html)
 
-* [Hendelser](api/opptjening/hendelser.html)
+* [Hendelser](api/opptjening/hendelser/hendelser.html)
 
-* [SPK Beholdninger](api/opptjening/spk-beholdninger.html)
+* [SPK Beholdninger](api/opptjening/spk/spk-beholdninger.html)
 
 #### Felles
 
