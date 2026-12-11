@@ -49,52 +49,43 @@ paths:
                 items:
                   $ref: '#/components/schemas/SpkUttrekk'
         400:
-          description: Ugyldig request eller oppgitt fødselsnummer er ikke personens gjeldende fødselsnummer. Feilformat kan variere mellom feilkilder.
+          description: Ugyldig request eller oppgitt fødselsnummer er ikke personens gjeldende fødselsnummer.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
         401:
           description: Autentisering feilet. Gatewayfeil kan ha et annet svarformat.
         403:
-          description: Autorisering feilet, for eksempel på grunn av manglende scope eller TP-forhold. Feilformat kan variere mellom feilkilder.
+          description: Autorisering feilet, for eksempel på grunn av manglende scope eller TP-forhold.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
         404:
-          description: Person ikke funnet. Feilformat kan variere mellom feilkilder.
+          description: Person ikke funnet.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
         500:
-          description: Uventet feil oppstått. Feilformat kan variere mellom feilkilder.
+          description: Uventet feil oppstått.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
-    ApiError:
-      oneOf:
-        - $ref: '#/components/schemas/MessageError'
-        - $ref: '#/components/schemas/FeilError'
-      description: Feilformatet varierer mellom feilkilder.
-    MessageError:
-      type: object
-      required:
-        - message
-      properties:
-        message:
-          type: string
-    FeilError:
-      type: object
-      required:
-        - feil
-      properties:
-        feil:
-          type: string
+    ErrorResponse:
+      allOf:
+        - $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+        - type: object
+          properties:
+            code:
+              oneOf:
+                - $ref: '../components.yaml#/components/schemas/FellesFeilkode'
+                - $ref: '../components.yaml#/components/schemas/PersonFeilkode'
+                - $ref: '../components.yaml#/components/schemas/TpFeilkode'
     SpkBeholdningRequest:
       type: object
       required:

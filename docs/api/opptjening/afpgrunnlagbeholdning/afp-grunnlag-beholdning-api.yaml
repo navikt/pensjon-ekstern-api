@@ -135,6 +135,34 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    AfpFeilkode:
+      type: string
+      description: |
+        Verdier i klammeparenteser varierer mellom feil.
+
+        | HTTP-status | Kode | Beskrivelse |
+        | --- | --- | --- |
+        | 400 | AFPB001 | uttaksdato er for langt inn i fremtiden |
+        | 400 | AFPB002 | inntekt er for langt inn i fremtiden |
+        | 400 | AFPB003 | fremtidigInntektListe har flere verdier for fraOgMedDato: {dato} |
+        | 400 | AFPB004 | fremtidigInntektListe har flere verdier for måned: {årMåned} |
+      enum:
+        - AFPB001
+        - AFPB002
+        - AFPB003
+        - AFPB004
+      example: AFPB001
+    ErrorResponse:
+      allOf:
+        - $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+        - type: object
+          properties:
+            code:
+              oneOf:
+                - $ref: '../components.yaml#/components/schemas/FellesFeilkode'
+                - $ref: '../components.yaml#/components/schemas/PersonFeilkode'
+                - $ref: '../components.yaml#/components/schemas/TpFeilkode'
+                - $ref: '#/components/schemas/AfpFeilkode'
     BeregnRequest:
       type: object
       properties:
@@ -193,14 +221,6 @@ components:
           description: Belop per fraOgMedDato
           type: number
           example: 123456
-    ErrorResponse:
-      type: object
-      description: Response ved håndterte feilsituasjoner
-      properties:
-        message:
-          description: Beskrivende melding for feilsituasjonen
-          type: string
-          example: "Litt informasjon"
   securitySchemes:
     bearerAuth:
       type: http

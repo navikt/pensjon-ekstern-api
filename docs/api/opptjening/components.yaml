@@ -1,0 +1,53 @@
+components:
+  schemas:
+    ErrorResponseBase:
+      type: object
+      description: Response ved håndterte feilsituasjoner
+      properties:
+        message:
+          description: Beskrivende melding for feilsituasjonen
+          type: string
+          example: Mangler tilgang til scope
+        code:
+          description: Feilkode som identifiserer feilen som har oppstått.
+          type: string
+          example: AUTH001
+        correlationId:
+          description: Identifikator for forespørselen. Oppgis ved behov for feilsøking.
+          type: string
+          example: 44154842-be43-4ca6-9f0b-4c5587d2fe3a
+    FellesFeilkode:
+      type: string
+      description: |
+        | HTTP-status | Kode | Beskrivelse |
+        | --- | --- | --- |
+        | 403 | AUTH001 | Mangler tilgang til scope |
+        | 500 | TEKNISK001 | Feil ved kall til baksystem |
+        | 500 | TEKNISK002 | Uhåndtert teknisk feil |
+      enum:
+        - TEKNISK001
+        - TEKNISK002
+        - AUTH001
+      example: AUTH001
+    TpFeilkode:
+      type: string
+      description: |
+        | HTTP-status | Kode | Beskrivelse |
+        | --- | --- | --- |
+        | 403 | TP001 | Bruker har ingen tp-forhold tilknyttet:{orgnr} |
+      enum:
+        - TP001
+      example: TP001
+    PersonFeilkode:
+      type: string
+      description: |
+        | HTTP-status | Kode | Beskrivelse |
+        | --- | --- | --- |
+        | 400 | PERSON001 | personId er ugyldig |
+        | 404 | PERSON003 | Fant ikke person |
+        | 500 | PERSON002 | Manglende personopplysninger |
+      enum:
+        - PERSON001
+        - PERSON002
+        - PERSON003
+      example: PERSON001

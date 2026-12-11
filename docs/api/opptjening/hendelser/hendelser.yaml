@@ -73,46 +73,45 @@ paths:
                 items:
                   $ref: '#/components/schemas/Hendelse'
         400:
-          description: Ugyldig etterId eller antall. Feilformat kan variere mellom feilkilder.
+          description: Ugyldig etterId eller antall.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
         401:
           description: Autentisering feilet. Gatewayfeil kan ha et annet svarformat.
         403:
-          description: Autorisering feilet, for eksempel på grunn av manglende scope. Feilformat kan variere mellom feilkilder.
+          description: Autorisering feilet, for eksempel på grunn av manglende scope.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
         500:
           description: Uventet feil oppstått.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ApiError'
+                $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
-    ApiError:
-      oneOf:
-        - $ref: '#/components/schemas/MessageError'
-        - $ref: '#/components/schemas/FeilError'
-      description: Feilformatet varierer mellom feilkilder.
-    MessageError:
-      type: object
-      required:
-        - message
-      properties:
-        message:
-          type: string
-    FeilError:
-      type: object
-      required:
-        - feil
-      properties:
-        feil:
-          type: string
+    HendelseFeilkode:
+      type: string
+      description: |
+        | HTTP-status | Kode | Beskrivelse |
+        | --- | --- | --- |
+        | 400 | HENDELSE001 | antall må være i intervallet: {range} |
+      enum:
+        - HENDELSE001
+      example: HENDELSE001
+    ErrorResponse:
+      allOf:
+        - $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+        - type: object
+          properties:
+            code:
+              oneOf:
+                - $ref: '../components.yaml#/components/schemas/FellesFeilkode'
+                - $ref: '#/components/schemas/HendelseFeilkode'
     Hendelse:
       type: object
       required:
