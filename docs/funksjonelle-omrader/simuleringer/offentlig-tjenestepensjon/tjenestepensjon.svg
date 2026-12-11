@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1170" width="1060" height="1170" role="img" aria-labelledby="title desc">
+  <title id="title">Navs innhenting av offentlig tjenestepensjon</title>
+  <desc id="desc">Frontend samler valg og samtykke, backend tilrettelegger og simulatoren prioriterer TP-forhold. KLP, SPK eller Storebrand kontaktes. Ikke-siste-ordning gir prøving av neste kandidat. Leverandørene henter ved behov AFP-grunnlag og folketrygdbeholdning fra Nav. KLP har supplerende AFP-vilkårsoppslag. Nav bearbeider leverandørsvaret. Private avtaler fra Norsk Pensjon hentes separat. Prosessen er kildebeskrevet per november 2026.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#454545"/></marker>
+  </defs>
+  <rect width="1060" height="1170" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#242424" font-size="17">
+    <text x="30" y="36" font-size="23" font-weight="bold">Offentlig tjenestepensjon fra 1963-kullet</text>
+    <text x="30" y="64">Arbeidsdeling og varianter beskrevet per november 2026</text>
+    <rect x="30" y="93" width="570" height="66" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="315" y="121" text-anchor="middle" font-weight="bold">Frontend: brukerens scenario og samtykke</text>
+    <text x="315" y="146" text-anchor="middle">Uttaksdatoer, grader og inntekt</text>
+    <path d="M315 159 V196" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="30" y="196" width="570" height="66" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="315" y="224" text-anchor="middle" font-weight="bold">Kalkulator-backend tilrettelegger bestillingen</text>
+    <text x="315" y="249" text-anchor="middle">Navs AP-/AFP-beregning har egne forutsetninger</text>
+    <path d="M315 262 V299" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)"/>
+    <rect x="30" y="299" width="570" height="104" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="315" y="329" text-anchor="middle" font-weight="bold">Pensjonssimulator: TP-forhold og kandidatvalg</text>
+    <text x="50" y="357">1. Manglende siste opptjeningsdato først, så nyeste dato</text>
+    <text x="50" y="384">2. Prøv støttede ordninger i denne rekkefølgen</text>
+    <g fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M135 403 V450"/>
+      <path d="M330 403 V450"/>
+      <path d="M525 403 V450"/>
+    </g>
+    <rect x="30" y="450" width="180" height="101" rx="6" fill="#edf5e9" stroke="#496a39"/>
+    <text x="120" y="480" text-anchor="middle" font-weight="bold">KLP</text>
+    <text x="120" y="508" text-anchor="middle">Alle ytelser, 100 %</text>
+    <text x="120" y="533" text-anchor="middle" font-size="15">Egen AFP-vurdering</text>
+    <rect x="240" y="450" width="180" height="101" rx="6" fill="#edf5e9" stroke="#496a39"/>
+    <text x="330" y="480" text-anchor="middle" font-weight="bold">SPK</text>
+    <text x="330" y="508" text-anchor="middle">Utvalgte ytelser</text>
+    <text x="330" y="533" text-anchor="middle" font-size="15">Etter AFP-valget</text>
+    <rect x="450" y="450" width="180" height="101" rx="6" fill="#edf5e9" stroke="#496a39"/>
+    <text x="540" y="480" text-anchor="middle" font-weight="bold">Storebrand</text>
+    <text x="540" y="508" text-anchor="middle">Alle ytelser, 100 %</text>
+    <text x="540" y="533" text-anchor="middle" font-size="15">På vegne av ordning</text>
+    <path d="M30 689 H12 V351 H30" fill="none" stroke="#454545" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)"/>
+    <text x="38" y="427" font-size="15">«Ikke siste ordning»: neste kandidat, ikke generelt teknisk retry</text>
+    <g fill="none" stroke="#454545" stroke-width="2">
+      <path d="M120 551 V584 H540 V551"/>
+      <path d="M330 551 V584"/>
+      <path d="M330 584 V622" marker-end="url(#arrow)"/>
+    </g>
+    <rect x="30" y="622" width="600" height="137" rx="6" fill="#edf5e9" stroke="#496a39"/>
+    <text x="330" y="654" text-anchor="middle" font-weight="bold">Leverandøren beregner aktuelle TP-delytelser</text>
+    <text x="50" y="685">Inntekt, medlemsgrunnlag og vilkår varierer</text>
+    <text x="50" y="713">Tilbakekall til Nav avhenger av hvilke ytelser som beregnes</text>
+    <text x="50" y="741">Se leverandørsammenligningen i teksten</text>
+    <rect x="690" y="576" width="340" height="236" rx="6" fill="#fff4dd" stroke="#84621b"/>
+    <text x="860" y="607" text-anchor="middle" font-weight="bold">Underlag fra Nav ved behov</text>
+    <text x="710" y="643">Livsvarig offentlig AFP:</text>
+    <text x="710" y="669">simulert AFP-beholdningsgrunnlag</text>
+    <text x="710" y="703">APOF2020 / samordning:</text>
+    <text x="710" y="729">simulert folketrygdbeholdning</text>
+    <text x="710" y="763">KLPs AFP-vilkårsvurdering:</text>
+    <text x="710" y="789">supplerende ytelsesopplysninger</text>
+    <g fill="none" stroke="#454545" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)">
+      <path d="M630 668 H690"/>
+      <path d="M690 719 H630"/>
+    </g>
+    <text x="660" y="652" text-anchor="middle" font-size="14">kall</text>
+    <text x="660" y="745" text-anchor="middle" font-size="14">svar</text>
+    <path d="M330 759 V853" fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="345" y="806" font-size="15">Leverandørsvar eller resultat uten beregning</text>
+    <rect x="30" y="853" width="600" height="83" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="330" y="884" text-anchor="middle" font-weight="bold">Nav bearbeider svaret og viser resultat / informasjon</text>
+    <text x="330" y="913" text-anchor="middle">Månedsbeløp, betinget TP og feiltilstander håndteres særskilt</text>
+    <rect x="690" y="93" width="340" height="169" rx="6" fill="#f3f0f7" stroke="#67577c"/>
+    <text x="860" y="124" text-anchor="middle" font-weight="bold">Separat innhenting</text>
+    <text x="860" y="154" text-anchor="middle">Nav → Norsk Pensjon</text>
+    <text x="710" y="187">Private pensjonsavtaler, også</text>
+    <text x="710" y="212">private avtaler hos Storebrand</text>
+    <text x="710" y="243" font-size="15">Ikke Norsk Pensjons AP-/AFP-kall til Nav</text>
+    <g fill="none" stroke="#454545" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrow)">
+      <path d="M600 229 H690"/>
+      <path d="M1030 230 H1048 V979 H330 V1012"/>
+      <path d="M330 936 V1012"/>
+    </g>
+    <rect x="165" y="1012" width="570" height="67" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="450" y="1052" text-anchor="middle" font-weight="bold">Kalkulatorens samlede visning</text>
+    <text x="30" y="1125" font-size="16">Stiplede forbindelser viser betingede eller separate kall, ikke en felles obligatorisk sekvens.</text>
+    <text x="30" y="1152" font-size="16">Et TP-beløp eller grunnlag bekrefter ikke i seg selv rett til AFP eller samtidige ytelser.</text>
+  </g>
+</svg>

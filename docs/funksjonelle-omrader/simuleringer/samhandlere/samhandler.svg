@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 770" width="960" height="770" role="img" aria-labelledby="title desc">
+  <title id="title">Samhandlerens valg av simulerings-API</title>
+  <desc id="desc">En tjenestepensjonsordning velger AP V3 eller AFP etterfulgt av AP for kull før 1963, eller AP V4 fra 1963. TMU kan brukes før V4. Norsk Pensjon har en egen V2-inngang med eventuell privat AFP. Alle løp krever kontroll av faglig status og samtidige ytelser. Et NAU-forslag fra V4 må beregnes i et nytt kall.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#454545"/></marker>
+  </defs>
+  <rect width="960" height="770" fill="#fff"/>
+  <g font-family="Arial, sans-serif" fill="#242424" font-size="17">
+    <text x="30" y="36" font-size="23" font-weight="bold">Alternative innganger, ikke en kjede av obligatoriske kall</text>
+    <rect x="30" y="65" width="590" height="76" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="325" y="96" text-anchor="middle" font-weight="bold">Tjenestepensjonsordning</text>
+    <text x="325" y="122" text-anchor="middle">Velg årskull, ytelse og uttaksscenario</text>
+    <rect x="660" y="65" width="270" height="76" rx="6" fill="#f3f0f7" stroke="#67577c"/>
+    <text x="795" y="108" text-anchor="middle" font-weight="bold">Norsk Pensjon</text>
+    <g fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M175 141 V201"/>
+      <path d="M465 141 V201"/>
+      <path d="M620 103 H641 V431 H620"/>
+      <path d="M795 141 V381"/>
+    </g>
+    <text x="175" y="179" text-anchor="middle">Født før 1963</text>
+    <text x="465" y="179" text-anchor="middle">Født fra 1963</text>
+    <text x="636" y="354" text-anchor="end" font-size="14">Uten TMU</text>
+    <rect x="30" y="201" width="280" height="133" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="170" y="232" text-anchor="middle" font-weight="bold">Velg ett produkt</text>
+    <text x="50" y="265">AP V3, eventuelt privat AFP</text>
+    <text x="50" y="296">eller offentlig AFP → AP V0</text>
+    <text x="50" y="320" font-size="15">Ulike scenarioer og kontrakter</text>
+    <rect x="350" y="201" width="270" height="133" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="485" y="232" text-anchor="middle" font-weight="bold">Eventuelt TMU V1</text>
+    <text x="370" y="264">Søk etter AP-uttaksdato</text>
+    <text x="370" y="292">Kontroller dato og grad</text>
+    <text x="370" y="318" font-size="15">Se forbeholdene i teksten</text>
+    <g fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M170 334 V532 H480 V582"/>
+      <path d="M485 334 V381"/>
+    </g>
+    <rect x="350" y="381" width="270" height="102" rx="6" fill="#eaf3fa" stroke="#356785"/>
+    <text x="485" y="413" text-anchor="middle" font-weight="bold">AP V4</text>
+    <text x="370" y="442">Livsvarig offentlig AFP-dato</text>
+    <text x="370" y="467">kan inngå som forutsetning</text>
+    <rect x="660" y="381" width="270" height="102" rx="6" fill="#f3f0f7" stroke="#67577c"/>
+    <text x="795" y="413" text-anchor="middle" font-weight="bold">Norsk Pensjon V2</text>
+    <text x="680" y="442">AP med eller uten privat AFP</text>
+    <text x="680" y="467">Egen førstegangsprofil</text>
+    <g fill="none" stroke="#454545" stroke-width="2" marker-end="url(#arrow)">
+      <path d="M485 483 V582"/>
+      <path d="M795 483 V550 H505 V582"/>
+      <path d="M350 431 H328 V363 H485 V381" stroke-dasharray="6 4"/>
+    </g>
+    <text x="30" y="399" font-size="15">NAU-forslag fra V4:</text>
+    <text x="30" y="422" font-size="15">vurder nye datoer/grader,</text>
+    <text x="30" y="445" font-size="15">send ny AP-forespørsel</text>
+    <path d="M225 419 H320" fill="none" stroke="#454545" stroke-dasharray="6 4" stroke-width="2"/>
+    <rect x="160" y="582" width="640" height="105" rx="6" fill="#fff4dd" stroke="#84621b"/>
+    <text x="480" y="614" text-anchor="middle" font-weight="bold">Tolk resultatet før det brukes i veiledning</text>
+    <text x="480" y="644" text-anchor="middle">HTTP-status + faglig utfall + beregningsforutsetninger</text>
+    <text x="480" y="671" text-anchor="middle">Kontroller samtidige ytelser, særlig AP og uføretrygd</text>
+    <text x="480" y="730" text-anchor="middle" font-weight="bold">Et beløp, et alternativ eller en dato er ikke et vedtak om rett.</text>
+  </g>
+</svg>

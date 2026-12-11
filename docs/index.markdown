@@ -6,6 +6,10 @@ title: Pensjon Ekstern-API
 ---
 ## Pensjon ekstern-API
 
+### Funksjonelle områder
+
+* [Simuleringer: prosesser, API-er og beregningsforutsetninger]({{ '/funksjonelle-omrader/simuleringer/' | relative_url }})
+
 ### Eksponerte tjenester
 
 #### Alderspensjon
