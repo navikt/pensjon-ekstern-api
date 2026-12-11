@@ -23,10 +23,8 @@ components:
         | --- | --- | --- |
         | 403 | AUTH001 | Mangler tilgang til scope |
         | 500 | TEKNISK001 | Feil ved kall til baksystem |
-        | 500 | TEKNISK002 | Uhåndtert teknisk feil |
       enum:
         - TEKNISK001
-        - TEKNISK002
         - AUTH001
       example: AUTH001
     TpFeilkode:
