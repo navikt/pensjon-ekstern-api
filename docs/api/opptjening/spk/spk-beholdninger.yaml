@@ -76,16 +76,24 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    ErrorResponseBase:
+      $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+    FellesFeilkode:
+      $ref: '../components.yaml#/components/schemas/FellesFeilkode'
+    PersonFeilkode:
+      $ref: '../components.yaml#/components/schemas/PersonFeilkode'
+    TpFeilkode:
+      $ref: '../components.yaml#/components/schemas/TpFeilkode'
     ErrorResponse:
       allOf:
-        - $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+        - $ref: '#/components/schemas/ErrorResponseBase'
         - type: object
           properties:
             code:
               oneOf:
-                - $ref: '../components.yaml#/components/schemas/FellesFeilkode'
-                - $ref: '../components.yaml#/components/schemas/PersonFeilkode'
-                - $ref: '../components.yaml#/components/schemas/TpFeilkode'
+                - $ref: '#/components/schemas/FellesFeilkode'
+                - $ref: '#/components/schemas/PersonFeilkode'
+                - $ref: '#/components/schemas/TpFeilkode'
     SpkBeholdningRequest:
       type: object
       required:

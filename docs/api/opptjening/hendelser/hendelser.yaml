@@ -94,6 +94,10 @@ paths:
                 $ref: '#/components/schemas/ErrorResponse'
 components:
   schemas:
+    ErrorResponseBase:
+      $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+    FellesFeilkode:
+      $ref: '../components.yaml#/components/schemas/FellesFeilkode'
     HendelseFeilkode:
       type: string
       description: |
@@ -105,12 +109,12 @@ components:
       example: HENDELSE001
     ErrorResponse:
       allOf:
-        - $ref: '../components.yaml#/components/schemas/ErrorResponseBase'
+        - $ref: '#/components/schemas/ErrorResponseBase'
         - type: object
           properties:
             code:
               oneOf:
-                - $ref: '../components.yaml#/components/schemas/FellesFeilkode'
+                - $ref: '#/components/schemas/FellesFeilkode'
                 - $ref: '#/components/schemas/HendelseFeilkode'
     Hendelse:
       type: object
