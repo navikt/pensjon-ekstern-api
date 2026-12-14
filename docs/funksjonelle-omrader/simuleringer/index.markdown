@@ -14,9 +14,9 @@ Her finner du prosessene for simulert alderspensjon (AP), avtalefestet pensjon (
 | Prosess | Innhold |
 | --- | --- |
 | [Samhandlere innhenter simulert alderspensjon og AFP](samhandlere/) | Egne undersider for AP V3, tidsbegrenset offentlig AFP etterfulgt av AP, AP V4 og Norsk Pensjons AP-/privat-AFP-simulering |
+| [Offentlige tjenestepensjonsordninger innhenter informasjon fra Nav for beregning av simulert offentlig tjenestepensjon](grunnlag-offentlig-tjenestepensjon/) | AFP-beholdningsgrunnlag, folketrygdbeholdning, TMU og supplerende ytelsesopplysninger |
 | [Navs kalkulator innhenter privat tjenestepensjon](privat-tjenestepensjon/) | Private og individuelle pensjonsavtaler fra Norsk Pensjon |
 | [Navs kalkulator innhenter offentlig tjenestepensjon](offentlig-tjenestepensjon/) | Valg av ordning, KLP/SPK/Storebrand, beregningsforskjeller og resultatvisning |
-| [Offentlige tjenestepensjonsordninger innhenter informasjon fra Nav for beregning av simulert offentlig tjenestepensjon](grunnlag-offentlig-tjenestepensjon/) | AFP-beholdningsgrunnlag, folketrygdbeholdning, TMU og supplerende ytelsesopplysninger |
 
 En simulering er en prognose, ikke et vedtak om rett til pensjon. Et beregnet beløp bekrefter ikke at andre ytelser kan fortsette samtidig. Les særlig [forbeholdet om samlet AP- og uføregrad](samhandlere/#uforetrygd).
 
