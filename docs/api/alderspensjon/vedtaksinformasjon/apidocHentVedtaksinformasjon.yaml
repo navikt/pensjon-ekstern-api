@@ -128,7 +128,6 @@ components:
             - ENDRING
             - FORGANG
             - GOMR
-            - OPPHOR
             - REGULERING
             - SAMMENSTOT
         virkFom:
@@ -252,7 +251,6 @@ components:
             - ENDRING
             - FORGANG
             - GOMR
-            - OPPHOR
             - REGULERING
             - SAMMENSTOT
         virkFom:
@@ -464,7 +462,6 @@ components:
             - ENDRING
             - FORGANG
             - GOMR
-            - OPPHOR
             - REGULERING
             - SAMMENSTOT
         virkFom:
@@ -604,7 +601,6 @@ components:
             - ENDRING
             - FORGANG
             - GOMR
-            - OPPHOR
             - REGULERING
             - SAMMENSTOT
         virkFom:
@@ -684,7 +680,6 @@ components:
             - ENDRING
             - FORGANG
             - GOMR
-            - OPPHOR
             - REGULERING
             - SAMMENSTOT
         virkFom:
