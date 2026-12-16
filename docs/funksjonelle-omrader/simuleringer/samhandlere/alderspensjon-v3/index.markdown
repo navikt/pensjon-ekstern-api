@@ -14,7 +14,7 @@ Offentlige tjenestepensjonsordninger kan innhente en AP-prognose fra Nav for per
 ## Prosess
 
 1. Oppgi første uttaksfase, eventuell senere heltuttaksfase, inntekter og familie- og utenlandsforutsetninger.
-2. Angi om privat AFP skal inngå. Det er en beregningsforutsetning, ikke dokumentasjon på AFP-rett.
+2. Angi om privat AFP skal inngå. Det er en beregningsforutsetning, ikke dokumentasjon på AFP-rett. Se mer info om AFP Privat i avsnitt under.
 3. Nav beregner ut fra oppgitt scenario og registergrunnlaget. Eksisterende vedtak kan påvirke om det beregnes en endring.
 4. Kontroller resultat og avslag før beløpene brukes i veiledning.
 
@@ -32,14 +32,28 @@ Se [V3-validatoren][kilde-v3-validator] og [mapperen][kilde-v3-map]. Felles vilk
 ## AFP Privat
 Dersom `simulerMedAfpPrivat` settes til `true` som input, vil en simulert AFP-Privat-beholdning beregnes og returneres. Dette ble innført som en del av tjenesten for å gjøre tjenestepensjonsordningene i stand til å beregne AFP offentlig livsvarig før API-et for å innhente simulert beholdningsgrunnlag for AFP offentlig livsvarig var tilgjengelig. Merk at å bruke denne opsjonen for å beregne AFP offentlig livsvarig kan føre til at tidligst mulig uttak kan feilaktig bli på et tidligere tidspunkt, da beløp for AFP Privat generelt er høyere en beløpet for AFP livsvarig offentlig.
 
-Det har ikke vært uttrykt et behov fra tjenestepensjonsordningene å kunne få simulert AFP Privat i seg selv, så [V4 (for de født fra og med 1963)](../alderspensjon-v4/) har ikke denne opsjonen.
+Det har ikke vært uttrykt et behov fra tjenestepensjonsordningene å kunne få simulert AFP Privat i seg selv, så [V4 (for de født fra og med 1963)](../alderspensjon-v4/) har ikke denne opsjonen. I V3 er dette et felt som kunne fases ut, da det gir begrenset verdi for TP-ordningen, nå som det finnes en egen tjeneste for å hente simulert grunnlag for AFP-beholdning som skal brukes for å beregne AFP offentlig
 
-## Trygdetid
-(TODO: få inn en beskrivelse av håndtering av antall år i utlandet dersom forrige AP-vedtak ble gjort med 0 år utland)
+AFP privat består av ulike komponenter (som skiller det fra AFP offentlig livsvarig):
+- Livsvarig del: AFP livsvarig del utgjør 0,314 prosent av pensjonsgrunnlaget, og levealdersjusteres ut fra årskull og alder på uttakstidspunktet.
+- Kronetillegg: Kronetillegget er 1600 kroner i måneden frem til måneden du fyller 67 år
+- Kompensasjonstillegg: Kompensasjonstillegg er livsvarig, og gis til de som er født mellom 1944 og 1962. Tillegget er skattefritt. Størrelsen på beløpet er avhengig av årstallet man er født. Det kan ikke overstige 50 prosent av livsvarig del
+
+Tallet i `afpPrivatBeholdningVedUttak` som returneres i V3-tjenesten er AFP-beholdningen ved uttak, som er grunnlaget for den livsvarige delen av AFP Privat. Det er et lavt tall sammenlignet med beholdningsgrunnlaget for AFP Offentlig Livsvarig - siden det for AFP Privat er 0,314% i stedet for 4,21%. Men årlig utbetaling blir likevel generelt høyere for privat AFP enn offentlig livsvarig AFP, pga at det er forholdstall (og ikke delingstall) som blir brukt for levealdersjustering (i tillegg til de andre komponentene som kronetillegg og kompensasjonstillegg)
+
+For en person som har startet uttak av AFP privat (og som da også har startet uttak av alderspensjon fra folketrygden), vil tjenesten returnere 0 i dette feltet.
+
+## Simulering av endring
+V3 støtter også simulering av endring av løpende alderspensjonsuttak, feks endring av uttaksgrad. Dette skjer "automatisk" når APIet kalles der det finnes et vedtak. Se swagger-dok for detaljer.
+
+### Trygdetid ved endring
+Dersom forrige alderspensjonsvedtak ble gjort med 0 år utland, vil "antall år utland" overskrives med 0 i simuleringsberegningen.
+### Simulering av endring av sivilstand ved eksisterende vedtak
+Dersom vedtak om uttak av alderspensjon er basert på at personen er enslig, og input til simuleringen angir at vedkommende er gift, og EPS (ektefelle/partner/samboer) vil komme til å ha pensjon og/eller inntekt over 2G, vil beregningene baseres på grunnpensjonssats på 90%, og følgelig bli lavere enn om man som input til simuleringen angir at vedkommende er enslig.
 
 ## Tolk resultatet
 
-Utilstrekkelig opptjening eller trygdetid kan gi HTTP 400. V3 bruker ikke V4s `simuleringSuksess`-profil.
+Utilstrekkelig opptjening eller trygdetid kan gi HTTP 400. V3 bruker ikke V4s `simuleringSuksess`-profil. Se swagger for mulige feilkoder.
 
 En vellykket AP-prognose bekrefter ikke samtidig rett til uføretrygd eller andre ytelser. Les [forbeholdet om samlet AP- og uføregrad](../#uforetrygd) og [felles beregningsforutsetninger](../#felles-forbehold).
 
