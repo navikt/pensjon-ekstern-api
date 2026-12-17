@@ -33,9 +33,13 @@ For bare AP, eventuelt med privat AFP, brukes [AP V3](../alderspensjon-v3/). Det
 
 Kjente AFP-avslag og utilstrekkelig opptjening eller trygdetid kan gi HTTP 200 med `simuleringSuksess=false`. Les `aarsakListeIkkeSuksess`. Regelmotorfeil kan gå en annen feilbane enn ordinære negative vilkårsutfall.
 
-(TODO: få inn informasjon om feil ved endring av sivilstand i enkelte tilfeller)
-
 Svaret er ikke en bekreftelse på at andre ytelser kan fortsette samtidig. Se [felles forbehold](../#felles-forbehold) og [kildegrunnlaget](../#kildegrunnlag).
+
+### Simulering ved eksisterende uttak
+
+- I Navs kalkulator får ikke en person født før 1963 som har uttak av alderspensjon fra folketrygden mulighet til å simulere AFP Offentlig etterfulgt av alderspensjon (kun endring av alderspensjon). I "intern kalkulator" (for saksbehandlere) er det mulig, men ikke mulig å sette/endre på sivilstand (sivilstand som vedtak er basert blir brukt).
+- APIet "simuler AFP etterfulgt av AP" vil typisk feile dersom vedkommende har et vedtak basert på at sivilstand er ugift, og man som input til APIet angir at vedkommende er gift, OG at ektefelle/partner/samboer (EPS) enten har alderspensjon, eller har inntekt over 2G. Da vil regelmotoren returnere en feilmelding internt (`revurderingAlderspensjon2016 - regler validering kontroll merknader - VILKARSVEDTAK_KontrollerVilkarEPSFlyt.finnesVilkarsvedtakEPS_BN:UKJENT => RegelmotorValideringException`), og man vil eksternt få en RegelmotorValideringException.
+- Ved samme case, men ved å sette EPS-input-parametrene til false, vil kallet gå bra (da har ikke EPS noen innvirkning på beregningen)
 
 ## Skill fra andre AFP-tjenester
 
