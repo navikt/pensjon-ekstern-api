@@ -1,7 +1,12 @@
 openapi: 3.0.1
 info:
   title: Pensjon Alderspensjon status
-  description: Henter status på alderspensjon til bruker på gitt dato. For å kunne bruke tjenesten må scope i autentiseringen mot Maskinporten settes til `nav:pensjon/alderspensjon/status`.
+  description: |
+    Tjeneste for tjenestepensjonsleverandører som trenger status for en persons
+    alderspensjon hos Nav. Tjenesten gjelder personer født i 1963 eller senere.
+
+    For å kunne bruke tjenesten må scope i autentiseringen mot Maskinporten
+    settes til `nav:pensjon/alderspensjon/status`.
   version: 1.0.0
 servers:
   - url: https://pensjon-gw.ekstern.dev.nav.no/pensjon/alderspensjon
@@ -9,7 +14,61 @@ servers:
 paths:
   /status:
     post:
-      description: Hent ut status på brukers alderspensjon
+      summary: Hent status for alderspensjon
+      description: |
+        Henter én status for personens alderspensjon hos Nav.
+        Tjenesten returnerer ikke hele vedtakshistorikken.
+
+        ### Slik bruker tjenesten datoen
+
+        Ved oppslag etter innvilget alderspensjon søker tjenesten etter vedtak som
+        gjelder helt eller delvis i perioden fra og med `soknadsdato` og fremover,
+        uten sluttdato. Blant disse velger den vedtaket med tidligst start på sin
+        gjeldende periode. Et tidligere vedtak tas ikke med for den delen av
+        perioden der det er erstattet av et nytt vedtak.
+
+        Dette er ikke et oppslag som bare gjelder én bestemt dag. Svaret kan vise
+        et vedtak med virkningsdato før, på eller etter `soknadsdato`.
+        Et vedtak med virkning etter datoen kan returneres selv om personen har
+        flere vedtak.
+
+        Finner tjenesten ikke et slikt vedtak, undersøker den først om en
+        førstegangssøknad er under behandling, deretter om det finnes et avslag
+        med virkningsdato etter `soknadsdato`. Se feltet `status` for
+        utvalgsreglene og rekkefølgen på sjekkene.
+
+        ### Eksempel med flere vedtak
+
+        Personen har to vedtak. I dette eksemplet sammenfaller virkningsdatoen
+        med starten på perioden hvert vedtak gjelder for:
+
+        | Vedtak | Virkningsdato | Gjeldende periode |
+        | --- | --- | --- |
+        | A | 2026-10-01 | Fra og med 2026-10-01 til og med 2026-12-31 |
+        | B | 2027-01-01 | Fra og med 2027-01-01, uten sluttdato |
+
+        | `soknadsdato` i requesten | Valgt vedtak | `status` | `virkningsdato` i svaret |
+        | --- | --- | --- | --- |
+        | 2026-09-01 | A | SOKNAD_INNVILGET | 2026-10-01 |
+        | 2026-12-01 | A | SOKNAD_INNVILGET | 2026-10-01 |
+        | 2027-01-01 | B | SOKNAD_INNVILGET | 2027-01-01 |
+        | 2027-02-01 | B | SOKNAD_INNVILGET | 2027-01-01 |
+
+        Den første raden viser at tjenesten kan returnere et vedtak med
+        virkningsdato etter `soknadsdato`, også når det finnes flere vedtak.
+        Den siste raden viser at virkningsdatoen i svaret ikke settes lik
+        datoen i requesten.
+
+        Hvis personen bare har vedtak B, vil et oppslag med
+        `soknadsdato: 2026-09-01` gi `SOKNAD_INNVILGET` og
+        `virkningsdato: 2027-01-01`. 
+        
+        ### Innvilgelse med uttaksgrad 0
+
+        `SOKNAD_INNVILGET` kan returneres sammen med `uttaksgrad: 0`.
+        Statusen bestemmes av vedtaksoppslaget, uavhengig av uttaksgraden.
+        Statusen bekrefter derfor ikke i seg selv at personen får utbetaling.
+        Se feltet `uttaksgrad` for hvilken dato uttaksgraden gjelder.
       operationId: status
       parameters:
         - in: header
@@ -27,11 +86,60 @@ paths:
         required: true
       responses:
         200:
-          description: OK
+          description: Status for personens alderspensjon
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/AlderspensjonStatustResponse'
+              examples:
+                innvilgetMedNullProsentUttak:
+                  summary: Innvilget alderspensjon med 0 prosent uttak
+                  description: |
+                    Et vedtak kan gi SOKNAD_INNVILGET selv om uttaksgraden er 0.
+                    Virkningsdatoen kan ligge etter soknadsdato i requesten.
+                  value:
+                    status: SOKNAD_INNVILGET
+                    virkningsdato: "2026-10-01"
+                    uttaksgrad: 0
+                senereVedtak:
+                  summary: Vedtak B fra eksemplet med flere vedtak
+                  description: |
+                    Med vedtakene i operasjonsbeskrivelsen og soknadsdato
+                    2027-01-01 velges vedtak B. Eksemplet forutsetter at
+                    uttaksgraden som hentes for dette vedtaket, er 100 prosent.
+                    Uttaksgraden hentes ikke nødvendigvis for soknadsdato.
+                  value:
+                    status: SOKNAD_INNVILGET
+                    virkningsdato: "2027-01-01"
+                    uttaksgrad: 100
+                soknadUnderBehandling:
+                  summary: Førstegangssøknad under behandling
+                  description: |
+                    Nav finner ikke et gjeldende vedtak i søkeperioden, men har
+                    en førstegangssøknad under behandling. Virkningsdatoen er
+                    søknadens ønskede virkningsdato. Uttaksgraden er ikke
+                    tilgjengelig i dette eksemplet.
+                  value:
+                    status: SOKNAD_MOTTATT
+                    virkningsdato: "2027-01-01"
+                    uttaksgrad: null
+                avslag:
+                  summary: Avslag med virkningsdato etter datoen i requesten
+                  description: |
+                    Nav finner verken et gjeldende vedtak i søkeperioden eller
+                    en førstegangssøknad under behandling. Med soknadsdato
+                    2026-12-01 kan et avslag med virkningsdato 2027-01-01 gi
+                    dette svaret. Uttaksgraden er ikke tilgjengelig i eksemplet.
+                  value:
+                    status: SOKNAD_AVSLATT
+                    virkningsdato: "2027-01-01"
+                    uttaksgrad: null
+                ingenTreff:
+                  summary: Ingen treff etter utvalgsreglene
+                  value:
+                    status: INGEN
+                    virkningsdato: null
+                    uttaksgrad: null
         400:
           description: Feil i request-data fra klient. F.eks person er født før 1963
         401:
@@ -50,28 +158,75 @@ components:
           example: "01234567890"
         soknadsdato:
           type: string
-          format: YYYY-mm-DD
-          description: Ønsket tidspunkt å sjekke status på alderspensjon for bruker
-          example: "2024-01-01"
+          format: date
+          description: |
+            Startdato for vedtaksoppslaget, på formatet YYYY-MM-DD.
+            Ved oppslag etter innvilget alderspensjon søker tjenesten fra og med
+            denne datoen og fremover, ikke bare på selve datoen.
+            Datoen bestemmer ikke hvilken dato uttaksgraden hentes for.
+            Se operasjonsbeskrivelsen og feltet status for utvalgsreglene.
+          example: "2026-09-01"
     AlderspensjonStatustResponse:
       title: AlderspensjonStatus - response
       type: object
       properties:
         status:
           type: string
-          description: Status på alderspensjonen
+          description: |
+            Tjenesten prøver følgende i rekkefølge og returnerer første treff:
+
+            1. `SOKNAD_INNVILGET`: Nav finner et gjeldende vedtak i perioden
+               fra og med soknadsdato og fremover. Ved flere treff velges
+               vedtaket med tidligst start på sin gjeldende periode.
+            2. `SOKNAD_MOTTATT`: Nav har en førstegangssøknad som ikke er
+               avbrutt eller ferdigbehandlet. Denne sjekken avgrenses ikke
+               av soknadsdato.
+            3. `SOKNAD_AVSLATT`: Nav finner et avslagsvedtak med virkningsdato
+               strengt etter soknadsdato. Ved flere treff velges avslaget med
+               senest virkningsdato. Avslag med virkningsdato på eller før
+               soknadsdato gir ikke treff i denne sjekken.
+            4. `INGEN`: Ingen av sjekkene over gir treff. Dette betyr ikke
+               nødvendigvis at personen aldri har søkt om eller mottatt
+               alderspensjon.
           enum:
             - SOKNAD_MOTTATT
             - SOKNAD_INNVILGET
             - SOKNAD_AVSLATT
             - INGEN
         virkningsdato:
-            type: string
-            format: YYYY-mm-DD
-            description: Virkningsdato eller søknadsdato på alderspensjonen
+          type: string
+          format: date
+          nullable: true
+          description: |
+            Dato på formatet YYYY-MM-DD. Betydningen avhenger av status:
+
+            - `SOKNAD_INNVILGET`: Det valgte vedtakets virkningsdato.
+            - `SOKNAD_MOTTATT`: Søknadens ønskede virkningsdato, ikke datoen
+              Nav mottok søknaden.
+            - `SOKNAD_AVSLATT`: Det valgte avslagsvedtakets virkningsdato.
+            - `INGEN`: null.
+
+            Datoen kan være før, på eller etter soknadsdato i requesten.
+            Ved utvalget bruker tjenesten perioden vedtaket gjelder for.
+            Starten på denne perioden kan være en annen dato enn vedtakets
+            virkningsdato.
         uttaksgrad:
-            type: integer
-            description: Uttaksgrad gitt når det er avslag på søknaden. Denne er kun satt ved AVSLAG.
+          type: integer
+          nullable: true
+          description: |
+            Uttaksgrad i prosent fra opplysningene som ligger til grunn for
+            statusen. Kan returneres ved SOKNAD_INNVILGET, SOKNAD_MOTTATT og
+            SOKNAD_AVSLATT.
+
+            Uttaksgraden gjelder som hovedregel dagen dere gjør oppslaget.
+            Hvis svaret bygger på en søknad eller en endring med ønsket
+            virkningsdato frem i tid, hentes uttaksgraden for denne datoen
+            i stedet.
+
+            Uttaksgraden gjelder derfor ikke nødvendigvis soknadsdato i
+            requesten eller virkningsdato i svaret. Verdien 0 betyr 0 prosent
+            uttak, ikke at opplysningen mangler. Verdien er null hvis
+            uttaksgraden ikke er tilgjengelig, og alltid ved status INGEN.
 
   securitySchemes:
     bearerAuth:
