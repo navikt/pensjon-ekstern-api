@@ -18,9 +18,11 @@ Nav tilbyr ulike simulerings-API-er til offentlige tjenestepensjonsordninger og 
 | [Innhenting av alderspensjon for de født fra og med 1963 (V4)](alderspensjon-v4/) | Offentlige TP-ordninger innhenter AP, eventuelt med offentlig AFP-dato som forutsetning |
 | [Innhenting av alderspensjon og AFP privat, initiert av Norsk Pensjon](norsk-pensjon/) | Norsk Pensjon innhenter AP og eventuell privat AFP gjennom sin egen V2-profil |
 
-<a href="samhandler.svg"><img src="samhandler.svg" style="width: 100%; height: auto;" alt="Samhandler velger mellom AP V3, AP V4, AFP etterfulgt av AP og Norsk Pensjon V2. TMU er et mulig forberedende kall. Alle resultatene må tolkes før de brukes i veiledningen."></a>
+<object data="samhandler.svg" type="image/svg+xml" style="width: 100%; aspect-ratio: 960 / 770;" title="Samhandlerens valg av simulerings-API med lenker til Swagger">
+  <a href="samhandler.svg"><img src="samhandler.svg" style="width: 100%; height: auto;" alt="Samhandler velger mellom AP V3, AP V4, AFP etterfulgt av AP og Norsk Pensjon V2. TMU er et mulig forberedende kall. Alle resultatene må tolkes før de brukes i veiledningen."></a>
+</object>
 
-Diagrammet kan åpnes i full størrelse. Produktene er alternativer, ikke en kjede av obligatoriske kall.
+API-navnene i figuren lenker til Swagger. [Åpne figuren i full størrelse](samhandler.svg). Produktene er alternativer, ikke en kjede av obligatoriske kall.
 
 ## Felles prosess
 
