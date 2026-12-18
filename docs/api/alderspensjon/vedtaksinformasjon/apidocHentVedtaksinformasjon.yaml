@@ -340,6 +340,22 @@ components:
                           - Ektefelletillegg (historisk)
                           - Barnetillegg fellesbarn (historisk)
                           - Barnetillegg særkullsbarn (historisk)
+                  apKap19MedGJR:
+                    description: 'For GjenlevendetilleggAPKap19: Alderspensjon etter kapittel 19 med gjenlevenderett.'
+                    type: integer
+                    nullable: true
+                  apKap19UtenGJR:
+                    description: 'For GjenlevendetilleggAPKap19: Alderspensjon etter kapittel 19 uten gjenlevenderett.'
+                    type: integer
+                    nullable: true
+                  referansebelop:
+                    description: 'For GjenlevendetilleggAPKap19: Differansen mellom alderspensjon med og uten gjenlevenderett, justert til 100 % uttaksgrad.'
+                    type: integer
+                    nullable: true
+                  metode:
+                    description: 'For GjenlevendetilleggAPKap19: Beregningsmetoden som er brukt for å fastsette gjenlevendetillegget. Verdier: REFERANSEBELOP, VIDEREFOR.'
+                    type: string
+                    nullable: true
         resultatKode:
           description: Hvilken type beregning dette er.
           type: string
