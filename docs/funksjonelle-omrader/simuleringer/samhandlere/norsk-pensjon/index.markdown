@@ -22,7 +22,7 @@ Dette er ikke samme prosess som når [Navs kalkulator innhenter private pensjons
 
 Status om eksisterende uttak gjør ikke profilen til en endringssimulering.
 
-(TODO: få inn informasjon om resultat ved ulik input av afp privat flagg fra https://norskpensjon.atlassian.net/servicedesk/customer/portal/1/NPSD-211)
+Dersom APIet returnerer `harNaavaerendeUttak`=true og/eller `harTidligeUttak`=true, vil responsen kunne inneholde en simulert beregning av alderspensjon som ikke er korrekt, fordi den ikke tar hensyn til at uttak har vært/er startet. Det samme gjelder simulert beregning av AFP Privat dersom `harLoependePrivatAfp` i responsen er true. Merk at input-flagget `simulerPrivatAfp` styrer om beløp for simulert AFP Privat skal inkluderes i beregningen eller ikke, uavhengig av om man har en løpende AFP Privat.
 
 ## Regler og avgrensninger
 
@@ -46,6 +46,8 @@ Les `suksess` og `problem`. Ved utilstrekkelig opptjening eller trygdetid kan HT
 Statusflagg som er false i et negativt resultat, er ikke bekreftede registerfunn om at personen mangler tidligere eller løpende pensjon.
 
 Ukjent grad kan i den analyserte mapperbanen ende som `SERVERFEIL`/HTTP 500, fordi feilen kastes før tjenestens ordinære problemhåndtering. En definert problemkode er derfor ikke bevis på at alle feil faktisk når den tiltenkte mappingen.
+
+Man kan prøve en gang til ved 5xx-feil. Feilene kan stamme fra feil i nettverk eller midlertidig utilgjengelighet internt på pensjon. Navs interne feil mappes til 5xx HTTP-koder og client feil til 4xx HTTP-koder, og det forventes at klienten kan prøve på nytt ved 5xx feil.
 
 Se [felles forbehold](../#felles-forbehold) og [kildegrunnlaget](../#kildegrunnlag). En vellykket prognose er ikke et vedtak om individuell eller samtidig rett.
 
