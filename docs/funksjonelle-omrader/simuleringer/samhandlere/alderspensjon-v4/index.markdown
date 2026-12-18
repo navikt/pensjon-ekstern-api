@@ -22,13 +22,17 @@ Offentlige tjenestepensjonsordninger kan innhente en AP-prognose fra Nav for per
 
 V4 flytter andre uttaksdager til neste måneds første, mens V3 avviser andre dager enn månedens første. Ukjent grad i V4-mapperen kan bli 100 %. Dette gjør ikke ukjente grader til støttede kontraktsverdier. En normalisert dato bekrefter heller ikke at scenarioet er gyldig.
 
-Den samme eksplisitte inngangskontrollen av kullavhengig nedre og øvre uttaksalder som V3 bruker, er ikke funnet i den undersøkte V4-inngangen. Dette beviser ikke at enhver dato kan innvilges.
+I motsetning til V3-tjenesten, er det i V4-tjenesten ingen eksplisitt inngangskontroll av kullavhengig nedre og øvre uttaksalder. Dette beviser ikke at enhver dato kan innvilges.
 
 EPS-flagg og registergrunnlag påvirker beregningen. V4 støtter simulering av endring ved eksisterende vedtak, i motsetning til Norsk Pensjon V2. Se [V4-mapperen][kilde-v4] og [typeutledningen][kilde-type].
 
 Livsvarig offentlig AFP-dato erstatter ikke privat-AFP-valget i V3 eller [Norsk Pensjon V2](../norsk-pensjon/).
 
-(TODO: få inn informasjon om hvordan Livsvarig offentlig AFP-dato påvirker simulering av AP, og hvorfor det er en dato, og ikke en boolean)
+### Inntekter
+Input til APIet kan inneholde en liste over antatt fremtidige inntekter i `fremtidigInntektListe`. Det kan være en antatt inntekt frem til første uttak, men også inntekter under uttak. I beregning av simulert alderspensjon brukes faktisk innrapportert pensjonsgivende inntekt fra skatt til og med [siste gyldige opptjeningsår](../#siste-gyldige-opptjeningsår), uansett hva som sendes som input av inntekter til tjenesten. For årene etter siste gyldige opptjeningsår brukes inntekter som angitt i input til tjenesten. Listen over fremtidige inntekter kan inneholde perioder med `fraOgMedDato` tilbake i tid, for å unngå "hull" i opptjeningen, for eksempel mellom siste gyldige opptjeningsår og simuleringstidspunktet.
+
+### Livsvarig Offentlig AFP
+Datoen som sendes inn i feltet `rettTilAfpOffentligDato`vil kunne påvirke tidligst mulig uttak av alderspensjon fra folketrygden. Dersom man ber om en simulering av uttak før normert pensjonsalder, og man i utgangspunktet har for lav opptjening til å kunne ta ut ved ønsket uttaksdato, vil livsvarig offentlig AFP kunne bidra til at man likevel kan ta ut ved ønsket uttaksdato. For at tjenesten skal ta med AFP i vilkårsvurderingen for tidliguttak må `rettTilAfpOffentligDato` være fylt ut, og ikke være senere enn uttaksdato. Det er tjenestepensjonsordningene som må sette datoen for når en person kommer til å få rett på livsvarig offentlig AFP ut fra vurderinger om når personen oppfyller vilkårkravene til livsvarig offentlig AFP. 
 
 ## Tolk resultat og NAU-forslag
 

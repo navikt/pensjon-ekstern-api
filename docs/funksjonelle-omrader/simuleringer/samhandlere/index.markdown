@@ -40,6 +40,17 @@ Konsumenten bør kontrollere hvilke ytelser som er forutsatt å løpe på uttaks
 
 Navs innbyggerkalkulator og saksbehandlerkalkulator har ulike valgfiltre. Saksbehandlerens beskrevne filter før 67 år beholder 100 % AP, selv om andre grader begrenses mot uføregraden. Filteret er derfor ikke en generell sumkontroll. Ikke generaliser 67-årsfilteret til en universell aldersgrense for alle kull.
 
+## Opptjening fra Uføretrygd
+Nav tar hensyn til eksisterende uføretrygd også ved simulering av fremtidig pensjonsbeholdning. Simuleringen bruker registrert uførehistorikk og opptjeningsgrunnlag, separat fra inntektene som oppgis som input til API-kallene.
+
+Eksempel: En person som er 57 år var i arbeid med 600 000 i lønn frem til i fjor, før personen ble 100% ufør (og mottar 100% uføretrygd fra Nav), og per nå ikke har noen arbeidsinntekt.  I dette tilfellet skal man som input til API-kall for simulering av alderspensjon oppgi 0 kroner i fremtidig pensjonsgivende inntekt, forutsatt at personen heller ikke har annen pensjonsgivende inntekt. Man skal ikke legge inn uføretrygden, tidligere lønn eller en beregnet erstatningsinntekt for å gjenskape uføreopptjeningen.
+
+Historisk uføreopptjening håndteres gjennom Navs registrerte opptjeningsgrunnlag og beholdninger. Fremtidig uføreopptjening beregnes fra uføregrunnlaget, ikke fra beløpet personen får utbetalt i uføretrygd. Tidligere årslønn på 600 000 kroner er derfor ikke alene nok til å fastslå opptjeningen.
+
+Det er samtidig forskjell på hvor lenge uføretrygden løper, og hvor lenge den gir opptjening til pensjonsbeholdningen. Uføreopptjeningen beregnes p.t. til og med kalenderåret personen fyller 61 år. Man skal derfor ikke forutsette ti nye år med uføreopptjening fra 57 til 67 år.
+
+Uførepensjon fra tjenestepensjonsordningen skal heller ikke automatisk legges til inntektslisten. Skattepliktig personinntekt og pensjonsgivende inntekt er forskjellige størrelser.
+
 <a id="felles-forbehold"></a>
 ## Felles forbehold ved sammenligning
 
@@ -56,6 +67,15 @@ Navs innbyggerkalkulator og saksbehandlerkalkulator har ulike valgfiltre. Saksbe
 Inputvalidering, negativt vilkårsutfall, en modellert forutsetning og mangelfull feilvidereføring er forskjellige forhold. Nav-kalkulatorens valgfiltre er ikke i seg selv API-regler. EPS betyr ektefelle/partner/samboer; krav og standardverdier varierer mellom inngangene.
 
 Se [håndteringen av AP-endring][kilde-endring] og [Nav-kalkulatorens TP-avgrensning][kilde-apoteker].
+
+## Begreper
+### Siste gyldige opptjeningsår
+- et viktig konsept som brukes i forbindelse med beregning av simulert alderspensjon fra folketrygden
+- en applikasjonsparameter i pensjonsfaglig kjerne i Nav
+- oppdateres i forbindelse med godskriving av tilvekst til beholdning, oppdatering gjennomføres siste fredag i november hvert år
+- brukes for å avgjøre hvilken opptjening skal inkluderes i beregningen av en brukers ytelse
+- fra og med siste helgen i november vil det bli beregnet en beholdningsperiode fra og med 1. januar året etter
+- Det er et krav om at opptjening kun skal kunne lagres for foregående år eller tidligere. Det vil si at vi fra og med 1. januar (feks 2027) vil kunne ta imot opptjeninger for året før (feks 2026). Men denne opptjeningen vil først godskrives beholdningen fra 1. januar året etter (feks 2028) i november inneværende år (feks 2027).
 
 ## Kildegrunnlag
 
