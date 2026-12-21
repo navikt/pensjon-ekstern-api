@@ -6,14 +6,18 @@ info:
 servers:
   - url: https://pensjon-gw.ekstern.dev.nav.no/uforetrygd/tpordningene
   - url: https://pensjon-gw.nav.no/uforetrygd/tpordningene
+security:
+  - bearerAuth: []
 paths:
   /vedtaksinformasjon:
     post:
       description: >-
         Henter gjeldende vedtak for uførepensjon og uføretrygd for en gitt person.
         Returnerer en liste med vedtak inkludert beregningsdetaljer og uføretrygd-informasjon.
+        Bruk `/vedtaksinformasjon/v2` for gjeldende beregningsperioder uten opphørsvedtak.
         Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
       operationId: hentUforetrygdInformasjon
+      deprecated: true
       parameters:
         - in: header
           name: x-request-id
@@ -41,6 +45,47 @@ paths:
           description: Autentisering feilet
         403:
           description: Autorisering til ressurs feilet, f.eks. feil scope i token
+        500:
+          description: Intern feil i tjenesten
+
+  /vedtaksinformasjon/v2:
+    post:
+      description: >-
+        Henter gjeldende vedtak for uførepensjon og uføretrygd for en gitt person.
+        Opphørsvedtak returneres ikke. Beregningene grupperes per vedtak og avgrenses
+        til vedtakets gjeldende beregningsperioder. Fra- og til-og-med-datoer oppgis
+        på beregningene, ikke på vedtaket.
+        Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
+      operationId: hentUforetrygdInformasjonV2
+      parameters:
+        - in: header
+          name: x-request-id
+          description: UUID for å spore kallet
+          schema:
+            type: string
+            format: uuid
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HentUforetrygdInformasjonRequest'
+        required: true
+      responses:
+        200:
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HentUforetrygdInformasjonV2Response'
+        400:
+          description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
+        401:
+          description: Autentisering feilet
+        403:
+          description: Autorisering til ressurs feilet, f.eks. feil scope i token
+        404:
+          description: Fant ikke person
         500:
           description: Intern feil i tjenesten
 
@@ -111,6 +156,15 @@ components:
           items:
             $ref: '#/components/schemas/UforetrygdInformasjonDto'
 
+    HentUforetrygdInformasjonV2Response:
+      title: Hent uføretrygd informasjon v2 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/UforetrygdInformasjonV2Dto'
+
     UforetrygdInformasjonDto:
       title: Uføretrygd vedtak
       type: object
@@ -144,6 +198,30 @@ components:
           items:
             $ref: '#/components/schemas/BeregningUforetrygdDto'
 
+    UforetrygdInformasjonV2Dto:
+      title: Uføretrygd vedtak v2
+      type: object
+      properties:
+        vedtakId:
+          type: integer
+          format: int64
+          description: Unik identifikator for vedtaket
+        vedtaksKode:
+          $ref: '#/components/schemas/VedtakTypeV2Dto'
+        barnListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/VilkarsvedtakDto'
+          description: Liste over barn som er omfattet av vedtaket
+        beregningListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningDto'
+        beregningUforetrygdListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningUforetrygdDto'
+
     VedtakTypeDto:
       type: string
       description: Type vedtak
@@ -154,6 +232,18 @@ components:
         - OPPHOR
         - REGULERING
         - SAMMENSTOT
+
+    VedtakTypeV2Dto:
+      type: string
+      nullable: true
+      description: Type vedtak
+      enum:
+        - ENDRING
+        - FORGANG
+        - GOMR
+        - REGULERING
+        - SAMMENSTOT
+        - null
 
     VilkarsvedtakDto:
       title: Vilkårsvedtak
@@ -446,6 +536,4 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    security:
-      - bearerAuth: []
 
