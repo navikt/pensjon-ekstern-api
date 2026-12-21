@@ -17,7 +17,6 @@ paths:
         Bruk `/vedtaksinformasjon/v2` for gjeldende beregningsperioder uten opphørsvedtak.
         Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
       operationId: hentUforetrygdInformasjon
-      deprecated: true
       parameters:
         - in: header
           name: x-request-id
