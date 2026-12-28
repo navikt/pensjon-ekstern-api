@@ -6,12 +6,15 @@ info:
 servers:
   - url: https://pensjon-gw.ekstern.dev.nav.no/pensjon
   - url: https://pensjon-gw.nav.no/pensjon
+security:
+  - bearerAuth: []
 paths:
   /gjenlevendepensjon:
     post:
       description: >-
         Henter gjeldende vedtak for gjenlevendepensjon for en gitt person.
-        Returnerer en liste med vedtak inkludert beregningsdetaljer.
+        Svaret inneholder beregningsdetaljer og kan også inneholde opphørsvedtak.
+        Bruk `/gjenlevendepensjon/v2` for å hente gjeldende beregninger uten opphørsvedtak.
         Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
       operationId: hentGjenlevendepensjonInformasjon
       parameters:
@@ -29,23 +32,71 @@ paths:
               $ref: '#/components/schemas/HentGjenlevendeInformasjonRequest'
         required: true
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HentGjenlevendeInformasjonResponse'
-        400:
+        '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-        401:
+        '401':
           description: Autentisering feilet
-        403:
+        '403':
           description: Autorisering til ressurs feilet, f.eks. feil scope i token
-        500:
+        '500':
+          description: Intern feil i tjenesten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /gjenlevendepensjon/v2:
+    post:
+      description: >-
+        Henter gjeldende vedtak for gjenlevendepensjon for en gitt person, uten opphørsvedtak.
+        `virkningFom` og `virkningTom` oppgis på beregningene, ikke på vedtaket.
+        Beregninger som starter etter vedtakets sluttdato, utelates.
+        Beregningens sluttdato begrenses av vedtakets sluttdato.
+        Hvis `fomDato` er oppgitt, utelates beregninger som slutter før denne datoen.
+        Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
+      operationId: hentGjenlevendepensjonInformasjonV2
+      parameters:
+        - in: header
+          name: x-request-id
+          description: UUID for å spore kallet
+          schema:
+            type: string
+            format: uuid
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HentGjenlevendeInformasjonRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HentGjenlevendeInformasjonV2Response'
+        '400':
+          description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Autentisering feilet
+        '403':
+          description: Autorisering til ressurs feilet, f.eks. feil scope i token eller manglende tilgang til personen
+        '500':
           description: Intern feil i tjenesten
           content:
             application/json:
@@ -79,6 +130,15 @@ components:
           items:
             $ref: '#/components/schemas/GjenlevendeInformasjonDto'
 
+    HentGjenlevendeInformasjonV2Response:
+      title: Hent gjenlevendepensjon informasjon v2 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/GjenlevendeInformasjonV2Dto'
+
     GjenlevendeInformasjonDto:
       title: Gjenlevendepensjon vedtak
       type: object
@@ -111,6 +171,32 @@ components:
         - FORGANG
         - GOMR
         - OPPHOR
+        - REGULERING
+        - SAMMENSTOT
+
+    GjenlevendeInformasjonV2Dto:
+      title: Gjenlevendepensjon vedtak v2
+      type: object
+      properties:
+        vedtakId:
+          type: integer
+          format: int64
+          description: Unik identifikator for vedtaket
+        vedtaksKode:
+          $ref: '#/components/schemas/VedtakTypeV2Dto'
+        beregningListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningDto'
+
+    VedtakTypeV2Dto:
+      type: string
+      nullable: true
+      description: Type vedtak
+      enum:
+        - ENDRING
+        - FORGANG
+        - GOMR
         - REGULERING
         - SAMMENSTOT
 
@@ -273,5 +359,3 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    security:
-      - bearerAuth: []
