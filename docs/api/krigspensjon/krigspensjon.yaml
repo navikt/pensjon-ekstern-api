@@ -6,12 +6,15 @@ info:
 servers:
   - url: https://pensjon-gw.ekstern.dev.nav.no/pensjon
   - url: https://pensjon-gw.nav.no/pensjon
+security:
+  - bearerAuth: []
 paths:
   /krigspensjon:
     post:
       description: >-
         Henter gjeldende vedtak for krigspensjon for en gitt person.
-        Returnerer en liste med vedtak inkludert beregningsdetaljer for krigspensjon.
+        Svaret inneholder beregningsdetaljer og kan også inneholde opphørsvedtak.
+        Bruk `/krigspensjon/v2` for gjeldende beregningsperioder uten opphørsvedtak.
         Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
       operationId: hentKrigspensjonInformasjon
       parameters:
@@ -29,23 +32,71 @@ paths:
               $ref: '#/components/schemas/HentKrigspensjonInformasjonRequest'
         required: true
       responses:
-        200:
+        '200':
           description: OK
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HentKrigspensjonInformasjonResponse'
-        400:
+        '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProblemDetail'
-        401:
+        '401':
           description: Autentisering feilet
-        403:
+        '403':
           description: Autorisering til ressurs feilet, f.eks. feil scope i token
-        500:
+        '500':
+          description: Intern feil i tjenesten
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+
+  /krigspensjon/v2:
+    post:
+      description: >-
+        Henter gjeldende vedtak for krigspensjon for en gitt person, uten opphørsvedtak.
+        Fra- og til-og-med-datoer oppgis på beregningene, ikke på vedtaket.
+        Bare beregninger som overlapper perioden vedtaket gjelder for, returneres.
+        Beregningens sluttdato begrenses av vedtakets sluttdato.
+        Hvis `fomDato` er oppgitt, utelates beregninger som slutter før denne datoen.
+        Scope mot Maskinporten settes til `nav:pensjon/vedtaksinformasjon.read`.
+      operationId: hentKrigspensjonInformasjonV2
+      parameters:
+        - in: header
+          name: x-request-id
+          description: UUID for å spore kallet
+          schema:
+            type: string
+            format: uuid
+          required: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HentKrigspensjonInformasjonRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HentKrigspensjonInformasjonV2Response'
+        '400':
+          description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetail'
+        '401':
+          description: Autentisering feilet
+        '403':
+          description: Autorisering til ressurs feilet, f.eks. feil scope i token eller manglende tilgang til personen
+        '500':
           description: Intern feil i tjenesten
           content:
             application/json:
@@ -78,6 +129,15 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/KrigspensjonInformasjonDto'
+
+    HentKrigspensjonInformasjonV2Response:
+      title: Hent krigspensjon informasjon v2 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/KrigspensjonInformasjonV2Dto'
 
     KrigspensjonInformasjonDto:
       title: Krigspensjon vedtak
@@ -114,6 +174,33 @@ components:
         - FORGANG
         - GOMR
         - OPPHOR
+        - REGULERING
+
+    KrigspensjonInformasjonV2Dto:
+      title: Krigspensjon vedtak v2
+      type: object
+      properties:
+        vedtakId:
+          type: integer
+          format: int64
+          description: Unik identifikator for vedtaket
+        vedtaksKode:
+          $ref: '#/components/schemas/VedtakTypeV2Dto'
+        typeKrigspensjon:
+          $ref: '#/components/schemas/KrigspensjonTypeDto'
+        beregningListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningDto'
+
+    VedtakTypeV2Dto:
+      type: string
+      nullable: true
+      description: Type vedtak
+      enum:
+        - ENDRING
+        - FORGANG
+        - GOMR
         - REGULERING
 
     KrigspensjonTypeDto:
@@ -189,5 +276,3 @@ components:
       type: http
       scheme: bearer
       bearerFormat: JWT
-    security:
-      - bearerAuth: []
