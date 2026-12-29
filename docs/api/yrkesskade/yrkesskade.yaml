@@ -37,7 +37,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentYrkesskadeInformasjonResponse'
+                $ref: '#/components/schemas/HentYrkesskadeInformasjonV1Response'
         '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
@@ -85,7 +85,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentYrkesskadeInformasjonV2Response'
+                $ref: '#/components/schemas/HentYrkesskadeInformasjonResponse'
         '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
@@ -121,8 +121,17 @@ components:
           description: Valgfri fra-og-med-dato for å begrense søket
           example: "2024-01-01"
 
+    HentYrkesskadeInformasjonV1Response:
+      title: Hent yrkesskade informasjon v1 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/YrkesskadeInformasjonV1Dto'
+
     HentYrkesskadeInformasjonResponse:
-      title: Hent yrkesskade informasjon - response
+      title: Hent yrkesskade informasjon v2 - response
       type: object
       properties:
         pensjonVedtakListe:
@@ -130,17 +139,8 @@ components:
           items:
             $ref: '#/components/schemas/YrkesskadeInformasjonDto'
 
-    HentYrkesskadeInformasjonV2Response:
-      title: Hent yrkesskade informasjon v2 - response
-      type: object
-      properties:
-        pensjonVedtakListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/YrkesskadeInformasjonV2Dto'
-
-    YrkesskadeInformasjonDto:
-      title: Yrkesskade vedtak
+    YrkesskadeInformasjonV1Dto:
+      title: Yrkesskade vedtak v1
       type: object
       properties:
         vedtakId:
@@ -157,7 +157,7 @@ components:
           nullable: true
           description: Vedtakets virkningstidspunkt til og med
         vedtaksKode:
-          $ref: '#/components/schemas/VedtakTypeDto'
+          $ref: '#/components/schemas/VedtakTypeV1Dto'
         typeYrkesskade:
           $ref: '#/components/schemas/YrkesskadeTypeDto'
         beregningListe:
@@ -165,7 +165,7 @@ components:
           items:
             $ref: '#/components/schemas/BeregningDto'
 
-    VedtakTypeDto:
+    VedtakTypeV1Dto:
       type: string
       nullable: true
       description: Type vedtak
@@ -176,8 +176,8 @@ components:
         - OPPHOR
         - REGULERING
 
-    YrkesskadeInformasjonV2Dto:
-      title: Yrkesskade vedtak v2
+    YrkesskadeInformasjonDto:
+      title: Yrkesskade vedtak
       type: object
       properties:
         vedtakId:
@@ -185,7 +185,7 @@ components:
           format: int64
           description: Unik identifikator for vedtaket
         vedtaksKode:
-          $ref: '#/components/schemas/VedtakTypeV2Dto'
+          $ref: '#/components/schemas/VedtakTypeDto'
         typeYrkesskade:
           $ref: '#/components/schemas/YrkesskadeTypeDto'
         beregningListe:
@@ -193,7 +193,7 @@ components:
           items:
             $ref: '#/components/schemas/BeregningDto'
 
-    VedtakTypeV2Dto:
+    VedtakTypeDto:
       type: string
       nullable: true
       description: Type vedtak
