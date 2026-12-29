@@ -37,7 +37,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentUforetrygdInformasjonResponse'
+                $ref: '#/components/schemas/HentUforetrygdInformasjonV1Response'
         400:
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
         401:
@@ -76,7 +76,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentUforetrygdInformasjonV2Response'
+                $ref: '#/components/schemas/HentUforetrygdInformasjonResponse'
         400:
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
         401:
@@ -116,7 +116,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/UforetrygdInformasjonDto'
+                $ref: '#/components/schemas/UforetrygdInformasjonV1Dto'
         400:
           description: Feil i request-data fra klient, eller vedtaket er ikke et uførevedtak
         401:
@@ -146,8 +146,17 @@ components:
           description: Valgfri fra-og-med-dato for å begrense søket
           example: "2024-01-01"
 
+    HentUforetrygdInformasjonV1Response:
+      title: Hent uføretrygd informasjon v1 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/UforetrygdInformasjonV1Dto'
+
     HentUforetrygdInformasjonResponse:
-      title: Hent uføretrygd informasjon - response
+      title: Hent uføretrygd informasjon v2 - response
       type: object
       properties:
         pensjonVedtakListe:
@@ -155,17 +164,8 @@ components:
           items:
             $ref: '#/components/schemas/UforetrygdInformasjonDto'
 
-    HentUforetrygdInformasjonV2Response:
-      title: Hent uføretrygd informasjon v2 - response
-      type: object
-      properties:
-        pensjonVedtakListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/UforetrygdInformasjonV2Dto'
-
-    UforetrygdInformasjonDto:
-      title: Uføretrygd vedtak
+    UforetrygdInformasjonV1Dto:
+      title: Uføretrygd vedtak v1
       type: object
       properties:
         vedtakId:
@@ -182,6 +182,30 @@ components:
           nullable: true
           description: Vedtakets virkningstidspunkt til og med
         vedtaksKode:
+          $ref: '#/components/schemas/VedtakTypeV1Dto'
+        barnListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/VilkarsvedtakDto'
+          description: Liste over barn som er omfattet av vedtaket
+        beregningListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningDto'
+        beregningUforetrygdListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/BeregningUforetrygdDto'
+
+    UforetrygdInformasjonDto:
+      title: Uføretrygd vedtak
+      type: object
+      properties:
+        vedtakId:
+          type: integer
+          format: int64
+          description: Unik identifikator for vedtaket
+        vedtaksKode:
           $ref: '#/components/schemas/VedtakTypeDto'
         barnListe:
           type: array
@@ -197,31 +221,7 @@ components:
           items:
             $ref: '#/components/schemas/BeregningUforetrygdDto'
 
-    UforetrygdInformasjonV2Dto:
-      title: Uføretrygd vedtak v2
-      type: object
-      properties:
-        vedtakId:
-          type: integer
-          format: int64
-          description: Unik identifikator for vedtaket
-        vedtaksKode:
-          $ref: '#/components/schemas/VedtakTypeV2Dto'
-        barnListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/VilkarsvedtakDto'
-          description: Liste over barn som er omfattet av vedtaket
-        beregningListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/BeregningDto'
-        beregningUforetrygdListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/BeregningUforetrygdDto'
-
-    VedtakTypeDto:
+    VedtakTypeV1Dto:
       type: string
       description: Type vedtak
       enum:
@@ -232,7 +232,7 @@ components:
         - REGULERING
         - SAMMENSTOT
 
-    VedtakTypeV2Dto:
+    VedtakTypeDto:
       type: string
       nullable: true
       description: Type vedtak

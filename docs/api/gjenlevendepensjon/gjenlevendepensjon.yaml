@@ -37,7 +37,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentGjenlevendeInformasjonResponse'
+                $ref: '#/components/schemas/HentGjenlevendeInformasjonV1Response'
         '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
@@ -85,7 +85,7 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/HentGjenlevendeInformasjonV2Response'
+                $ref: '#/components/schemas/HentGjenlevendeInformasjonResponse'
         '400':
           description: Feil i request-data fra klient (f.eks. ugyldig fødselsnummer)
           content:
@@ -121,8 +121,17 @@ components:
           description: Valgfri fra-og-med-dato for å begrense søket
           example: "2024-01-01"
 
+    HentGjenlevendeInformasjonV1Response:
+      title: Hent gjenlevendepensjon informasjon v1 - response
+      type: object
+      properties:
+        pensjonVedtakListe:
+          type: array
+          items:
+            $ref: '#/components/schemas/GjenlevendeInformasjonV1Dto'
+
     HentGjenlevendeInformasjonResponse:
-      title: Hent gjenlevendepensjon informasjon - response
+      title: Hent gjenlevendepensjon informasjon v2 - response
       type: object
       properties:
         pensjonVedtakListe:
@@ -130,17 +139,8 @@ components:
           items:
             $ref: '#/components/schemas/GjenlevendeInformasjonDto'
 
-    HentGjenlevendeInformasjonV2Response:
-      title: Hent gjenlevendepensjon informasjon v2 - response
-      type: object
-      properties:
-        pensjonVedtakListe:
-          type: array
-          items:
-            $ref: '#/components/schemas/GjenlevendeInformasjonV2Dto'
-
-    GjenlevendeInformasjonDto:
-      title: Gjenlevendepensjon vedtak
+    GjenlevendeInformasjonV1Dto:
+      title: Gjenlevendepensjon vedtak v1
       type: object
       properties:
         vedtakId:
@@ -157,13 +157,13 @@ components:
           nullable: true
           description: Vedtakets virkningstidspunkt til og med
         vedtaksKode:
-          $ref: '#/components/schemas/VedtakTypeDto'
+          $ref: '#/components/schemas/VedtakTypeV1Dto'
         beregningListe:
           type: array
           items:
             $ref: '#/components/schemas/BeregningDto'
 
-    VedtakTypeDto:
+    VedtakTypeV1Dto:
       type: string
       description: Type vedtak
       enum:
@@ -174,8 +174,8 @@ components:
         - REGULERING
         - SAMMENSTOT
 
-    GjenlevendeInformasjonV2Dto:
-      title: Gjenlevendepensjon vedtak v2
+    GjenlevendeInformasjonDto:
+      title: Gjenlevendepensjon vedtak
       type: object
       properties:
         vedtakId:
@@ -183,13 +183,13 @@ components:
           format: int64
           description: Unik identifikator for vedtaket
         vedtaksKode:
-          $ref: '#/components/schemas/VedtakTypeV2Dto'
+          $ref: '#/components/schemas/VedtakTypeDto'
         beregningListe:
           type: array
           items:
             $ref: '#/components/schemas/BeregningDto'
 
-    VedtakTypeV2Dto:
+    VedtakTypeDto:
       type: string
       nullable: true
       description: Type vedtak
